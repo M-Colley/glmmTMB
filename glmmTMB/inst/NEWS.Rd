@@ -109,6 +109,9 @@
   } % user-visible changes
   \subsection{BUG FIXES}{
     \itemize{
+      \item \code{refit()} now works for binomial models with a
+      response of the form \code{cbind(x, n - x)}, where the second
+      column is an expression rather than a data column (GH #1060)
       \item \code{anova()} with \code{ddf} specified no longer gives the
       spurious warning "object length is not a multiple of subscript
       length" when it names the models

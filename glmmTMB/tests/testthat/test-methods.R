@@ -1254,3 +1254,21 @@ test_that("isGLMM", {
   fm0 <- update(fm_noRE, family = gaussian(link = "log"))
   expect_true(isGLMM(fm0))
 })
+
+## GH #1060: cbind(succ, expression) response
+test_that("refit works with cbind(x, size - x) binomial response", {
+    skip_on_cran()
+    cbpp <- lme4::cbpp
+    fb <- glmmTMB(cbind(incidence, size - incidence) ~ period + (1|herd),
+                  family = binomial, data = cbpp)
+    s <- simulate(fb, 1, seed = 1)[[1]]
+    fr <- refit(fb, s)
+    cbpp2 <- cbpp
+    cbpp2$incidence <- s[, 1]
+    fb2 <- update(fb, data = cbpp2)
+    expect_equal(fixef(fr), fixef(fb2), tolerance = 1e-6)
+    ## inconsistent second column is rejected
+    s2 <- s
+    s2[, 2] <- s2[, 2] + 1
+    expect_error(refit(fb, s2), "can't find response in data")
+})

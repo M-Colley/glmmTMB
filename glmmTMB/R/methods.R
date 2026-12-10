@@ -2054,10 +2054,24 @@ refit.glmmTMB <- function(object, newresp, ...) {
           else if (identical(quote(cbind),fresp[[1]])) {
               rnm1 <- deparse(fresp[[2]])
               rnm2 <- deparse(fresp[[3]])
-              if (!all(c(rnm1,rnm2) %in% names(newdata)))
+              if (!is.matrix(newresp) || ncol(newresp) != 2)
+                  stop("'newresp' must be a two-column matrix for a binomial model with a cbind() response")
+              if (!rnm1 %in% names(newdata))
                   stop("can't find response in data")
               newdata[[rnm1]] <- newresp[,1]
-              newdata[[rnm2]] <- newresp[,2]
+              if (rnm2 %in% names(newdata)) {
+                  newdata[[rnm2]] <- newresp[,2]
+              } else {
+                  ## second column is an expression, e.g. cbind(succ, size - succ):
+                  ## OK if re-evaluating it with the new first column
+                  ## reproduces the new second column
+                  r2 <- try(eval(fresp[[3]], newdata, environment(formula(object))),
+                            silent = TRUE)
+                  if (inherits(r2, "try-error") ||
+                      !isTRUE(all.equal(unname(drop(r2)), unname(newresp[,2])))) {
+                      stop("can't find response in data")
+                  }
+              }
           } else {
               stop("can't handle this data format, sorry ...")
           }
