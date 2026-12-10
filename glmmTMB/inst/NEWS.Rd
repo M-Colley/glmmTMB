@@ -109,6 +109,10 @@
   } % user-visible changes
   \subsection{BUG FIXES}{
     \itemize{
+      \item \code{model.frame()} no longer contains a duplicate
+      \code{(offset)} column when the \code{offset} argument is used,
+      so \code{model.offset(model.frame(fit))} no longer returns twice
+      the offset (GH #1388)
       \item \code{anova()} with \code{ddf} specified no longer gives the
       spurious warning "object length is not a multiple of subscript
       length" when it names the models
